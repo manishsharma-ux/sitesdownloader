@@ -66,7 +66,7 @@ function updateScene() {
     const dirLabel = folder(name);
     if (dirLabel) dirLabel.textContent = dir;
   }
-  const single = options.output === 'single' && mode() === 'single' && options.device !== 'both';
+  const single = options.output === 'single' && mode() === 'single';
   label('zip').textContent = single ? zipName(host).replace(/\.zip$/, '.html') : zipName(host);
   label('host').textContent = host;
   scene.dataset.device = options.device;

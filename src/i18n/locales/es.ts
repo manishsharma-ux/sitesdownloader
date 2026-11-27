@@ -15,7 +15,7 @@ const es: Dict = {
       'Mantener la estructura de carpetas original del sitio',
       'Copia limpia sin rastreadores, anuncios ni banners de cookies',
       'Guardar una página como un único archivo HTML autónomo',
-      'Descargar varias páginas, o las versiones de escritorio y móvil, en un solo ZIP',
+      'Descargar varias páginas en un solo ZIP, o una página con sus versiones de escritorio y móvil',
       'Informe del ZIP con datos de la página: colores, fuentes, peso de la página y tecnologías',
     ],
   },
@@ -282,7 +282,7 @@ const es: Dict = {
       },
       {
         title: 'Un archivo o las dos versiones',
-        text: 'Guarda una página como un único archivo HTML autónomo, o consigue sus copias de escritorio y móvil una junto a otra.',
+        text: 'Guarda una página como un único archivo HTML autónomo. Con «Ambas», ese archivo se abre como versión de escritorio en el ordenador y como versión móvil en el teléfono.',
       },
     ],
   },
@@ -330,7 +330,7 @@ const es: Dict = {
 <p><strong>Descarga simplificada</strong> elimina todo el JavaScript y conserva una instantánea estática del HTML, el CSS, las imágenes y las fuentes. Las imágenes que normalmente esperan a un script para cargarse pasan a cargarse de inmediato, así que siguen apareciendo. Es la mejor opción si solo te interesa el diseño.</p>
 <p><strong>Renombrar todos los archivos</strong> sustituye los nombres de archivo largos y con hash por otros cortos, como <code>style-1.css</code> o <code>image-4.webp</code>. Actívala si vas a editar la página y quieres un proyecto ordenado.</p>
 <p><strong>Guardar estructura del sitio</strong> mantiene las rutas de carpetas que usa el propio sitio, como <code>assets/css/main.css</code>, en lugar de agrupar los archivos por tipo. Los archivos alojados en otros dominios van a una carpeta <code>external</code> con el nombre de su servidor.</p>
-<p><strong>Versión</strong> elige qué copia de la página obtienes. «Móvil» solicita la página como lo hace un iPhone; algunos sitios envían a los móviles un diseño distinto, imágenes más pequeñas u otro contenido. «Ambas» guarda las copias de escritorio y móvil una junto a otra en un solo ZIP.</p>
+<p><strong>Versión</strong> elige qué copia de la página obtienes. «Móvil» solicita la página como lo hace un iPhone; algunos sitios envían a los móviles un diseño distinto, imágenes más pequeñas u otro contenido. «Ambas» guarda una sola página que se abre como copia de escritorio en el ordenador y como copia móvil en el teléfono. Si el sitio envía a los móviles la misma página, se guarda una sola vez.</p>
 <p><strong>Guardar como</strong> «Un solo archivo HTML» mete todas las imágenes, fuentes, hojas de estilo y scripts en un único archivo <code>.html</code>. Ocupa más que un ZIP, pero no hay nada que descomprimir y es fácil de guardar, adjuntar a un correo o abrir en otro equipo.</p>
 <p>En <strong>Personaliza tu descarga</strong>, <strong>Formatear código</strong> indenta el HTML, el CSS y el JavaScript minificados para que el código se lea con facilidad, y <strong>Elegir archivos antes</strong> muestra los archivos del ZIP antes de que se descargue nada, para que puedas dejar fuera videos o imágenes grandes que no necesites.</p>`,
       },
@@ -415,7 +415,7 @@ const es: Dict = {
       {
         question: '¿Puedo descargar la versión móvil de una web?',
         answer:
-          'Sí. Elige «Móvil» en «Versión» antes de pulsar Guardar. La página y sus archivos se solicitan entonces como lo haría el navegador de un iPhone, así que los sitios que ofrecen un diseño móvil distinto envían esa versión. Elige «Ambas» para obtener las copias de escritorio y móvil en un solo ZIP.',
+          'Sí. Elige «Móvil» en «Versión» antes de pulsar Guardar. La página y sus archivos se solicitan entonces como lo haría el navegador de un iPhone, así que los sitios que ofrecen un diseño móvil distinto envían esa versión. Elige «Ambas» para obtener una página que se abre como copia de escritorio en el ordenador y como copia móvil en el teléfono.',
       },
       {
         question: '¿Qué hace «Descarga simplificada»?',
@@ -489,7 +489,7 @@ const es: Dict = {
 <p>Cada descarga incluye la página y los archivos que necesita para mostrarse. Las opciones te permiten adaptar el ZIP a lo que necesites:</p>
 <ul>
 <li>Guarda hasta 20 páginas de un sitio en un solo ZIP, con los enlaces entre ellas funcionando sin conexión.</li>
-<li>Descarga la versión móvil de un sitio web, o las versiones de escritorio y móvil una junto a otra.</li>
+<li>Descarga la versión móvil de un sitio web, o una página que reúne las versiones de escritorio y móvil.</li>
 <li>Guarda una página como un único archivo HTML autónomo en lugar de un ZIP.</li>
 <li>Haz una copia limpia sin etiquetas de analítica, scripts publicitarios ni banners de cookies.</li>
 <li>Mantén la estructura de carpetas original del sitio, o da a cada archivo un nombre corto y ordenado.</li>

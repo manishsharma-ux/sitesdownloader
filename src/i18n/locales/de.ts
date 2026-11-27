@@ -15,7 +15,7 @@ const de: Dict = {
       'Originale Ordnerstruktur der Website beibehalten',
       'Saubere Kopie ohne Tracker, Werbung und Cookie-Banner',
       'Seite als eine eigenständige HTML-Datei speichern',
-      'Mehrere Seiten oder die Desktop- und die mobile Version in einem Archiv herunterladen',
+      'Mehrere Seiten in einem Archiv herunterladen oder eine Seite mit Desktop- und mobiler Version',
       'Archivbericht mit Einblicken in die Seite: Farben, Schriften, Seitengröße und Technik',
     ],
   },
@@ -267,7 +267,7 @@ const de: Dict = {
       },
       {
         title: 'Eine Datei oder beide Versionen',
-        text: 'Speichere eine Seite als eigenständige HTML-Datei oder erhalte ihre Desktop- und mobile Kopie nebeneinander.',
+        text: 'Speichere eine Seite als eigenständige HTML-Datei. Mit „Beide“ öffnet sich dieselbe Datei am Computer als Desktop-Version und auf dem Smartphone als mobile Version.',
       },
     ],
   },
@@ -314,7 +314,7 @@ const de: Dict = {
 <p><strong>Vereinfachter Download</strong> entfernt das gesamte JavaScript und behält einen statischen Schnappschuss von HTML, CSS, Bildern und Schriften. Bilder, die normalerweise erst nach einem Skript laden, werden auf sofortiges Laden umgestellt, damit sie trotzdem erscheinen. Das ist die beste Wahl, wenn es dir nur um das Design geht.</p>
 <p><strong>Alle Dateien umbenennen</strong> ersetzt lange, gehashte Dateinamen durch kurze wie <code>style-1.css</code> und <code>image-4.webp</code>. Aktiviere die Option, wenn du die Seite bearbeiten willst und ein aufgeräumtes Projekt möchtest.</p>
 <p><strong>Ordnerstruktur beibehalten</strong> übernimmt die Ordnerpfade, die die Website selbst verwendet, etwa <code>assets/css/main.css</code>, statt die Dateien nach Typ zu gruppieren. Dateien von anderen Domains landen im Ordner <code>external</code>, sortiert nach ihrem Host.</p>
-<p><strong>Version</strong> legt fest, welche Kopie der Seite du bekommst. „Mobil“ ruft die Seite so ab, wie es ein iPhone tut; manche Websites liefern an Smartphones ein anderes Layout, kleinere Bilder oder andere Inhalte aus. „Beide“ speichert die Desktop- und die mobile Kopie nebeneinander in einem Archiv.</p>
+<p><strong>Version</strong> legt fest, welche Kopie der Seite du bekommst. „Mobil“ ruft die Seite so ab, wie es ein iPhone tut; manche Websites liefern an Smartphones ein anderes Layout, kleinere Bilder oder andere Inhalte aus. „Beide“ speichert eine einzige Seite, die sich am Computer als Desktop-Kopie und auf dem Smartphone als mobile Kopie öffnet. Liefert die Website an Smartphones dieselbe Seite aus, wird sie nur einmal gespeichert.</p>
 <p>Mit <strong>Speichern als</strong> „Einzelne HTML-Datei“ landen alle Bilder, Schriften, Stylesheets und Skripte in einer einzigen <code>.html</code>-Datei. Sie ist größer als ein ZIP, aber es gibt nichts zu entpacken, und sie lässt sich leicht aufbewahren, an eine E-Mail anhängen oder auf einem anderen Computer öffnen.</p>
 <p>Unter <strong>Download anpassen</strong> rückt <strong>Code formatieren</strong> minifiziertes HTML, CSS und JavaScript ein, damit sich der Code leicht lesen lässt, und <strong>Dateien vorher auswählen</strong> zeigt die Dateien des Archivs, bevor etwas heruntergeladen wird. So kannst du große Videos oder Bilder weglassen, die du nicht brauchst.</p>`,
       },
@@ -399,7 +399,7 @@ const de: Dict = {
       {
         question: 'Kann ich die mobile Version einer Website herunterladen?',
         answer:
-          'Ja. Wähle unter „Version“ die Option „Mobil“, bevor du auf „Speichern“ klickst. Die Seite und ihre Dateien werden dann wie von einem iPhone-Browser angefordert, sodass Websites mit eigenem mobilen Layout diese Version ausliefern. Wähle „Beide“, um die Desktop- und die mobile Kopie in einem Archiv zu erhalten.',
+          'Ja. Wähle unter „Version“ die Option „Mobil“, bevor du auf „Speichern“ klickst. Die Seite und ihre Dateien werden dann wie von einem iPhone-Browser angefordert, sodass Websites mit eigenem mobilen Layout diese Version ausliefern. Wähle „Beide“, um eine Seite zu erhalten, die sich am Computer als Desktop-Kopie und auf dem Smartphone als mobile Kopie öffnet.',
       },
       {
         question: 'Was macht „Vereinfachter Download“?',
@@ -473,7 +473,7 @@ const de: Dict = {
 <p>Jeder Download enthält die Seite und die Dateien, die sie zur Darstellung braucht. Mit den Optionen passt du das Archiv an deine Aufgabe an:</p>
 <ul>
 <li>Bis zu 20 Seiten einer Website in einem Archiv speichern, wobei die Links zwischen ihnen offline funktionieren.</li>
-<li>Die mobile Version einer Website herunterladen oder die Desktop- und die mobile Version nebeneinander.</li>
+<li>Die mobile Version einer Website herunterladen oder eine Seite, die Desktop- und mobile Version in sich vereint.</li>
 <li>Eine Seite als eigenständige HTML-Datei statt als ZIP speichern.</li>
 <li>Eine saubere Kopie ohne Analyse-Tags, Werbeskripte oder Cookie-Banner erstellen.</li>
 <li>Die originale Ordnerstruktur der Website beibehalten oder jeder Datei einen kurzen, sauberen Namen geben.</li>

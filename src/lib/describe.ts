@@ -37,6 +37,9 @@ export function reasonText(
   });
 }
 
+/** Pages in the archive. A page saved in both versions is one file holding both copies. */
+export const pageFiles = (m: Manifest) => new Set(m.pages.map((page) => page.path)).size;
+
 /** example.com/a/very/long/path/file.css → example.com/…/path/file.css, for lists. */
 export function shortUrl(url: string, max = 64): string {
   let value = url.replace(/^https?:\/\/(www\.)?/, '');

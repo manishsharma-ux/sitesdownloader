@@ -15,7 +15,7 @@ const pt: Dict = {
       'Manter a estrutura de pastas original do site',
       'Cópia limpa, sem rastreadores, anúncios ou banners de cookies',
       'Salvar uma página como um único arquivo HTML independente',
-      'Baixar várias páginas, ou as versões desktop e mobile, em um único arquivo ZIP',
+      'Baixar várias páginas em um único arquivo ZIP, ou uma página com as versões desktop e mobile',
       'Relatório do ZIP com análise da página: cores, fontes, peso da página e tecnologias',
     ],
   },
@@ -276,7 +276,7 @@ const pt: Dict = {
       },
       {
         title: 'Um arquivo só ou as duas versões',
-        text: 'Salve uma página como um único arquivo HTML independente ou receba as cópias desktop e mobile lado a lado.',
+        text: 'Salve uma página como um único arquivo HTML independente. Com “Ambas”, o mesmo arquivo abre a versão desktop no computador e a versão mobile no celular.',
       },
     ],
   },
@@ -323,7 +323,7 @@ const pt: Dict = {
 <p><strong>Download simplificado</strong> remove todo o JavaScript e mantém uma cópia estática do HTML, CSS, imagens e fontes. Imagens que normalmente esperam um script para carregar passam a carregar na hora, então continuam aparecendo. É a melhor escolha quando só o design importa.</p>
 <p><strong>Renomear todos os arquivos</strong> troca nomes de arquivo longos e cheios de códigos por nomes curtos, como <code>style-1.css</code> e <code>image-4.webp</code>. Ative essa opção quando for editar a página e quiser um projeto organizado.</p>
 <p><strong>Salvar estrutura do site</strong> mantém os caminhos de pastas que o próprio site usa, como <code>assets/css/main.css</code>, em vez de agrupar os arquivos por tipo. Arquivos hospedados em outros domínios vão para uma pasta <code>external</code>, separados pelo nome do host.</p>
-<p><strong>Versão</strong> define qual cópia da página você recebe. “Mobile” solicita a página do jeito que um iPhone faz; alguns sites enviam um layout diferente, imagens menores ou outro conteúdo para celulares. “Ambas” salva as cópias desktop e mobile lado a lado em um único arquivo ZIP.</p>
+<p><strong>Versão</strong> define qual cópia da página você recebe. “Mobile” solicita a página do jeito que um iPhone faz; alguns sites enviam um layout diferente, imagens menores ou outro conteúdo para celulares. “Ambas” salva uma única página, que abre como cópia desktop no computador e como cópia mobile no celular. Se o site envia a mesma página para celulares, ela é salva uma vez só.</p>
 <p><strong>Salvar como</strong> “Arquivo HTML único” coloca todas as imagens, fontes, folhas de estilo e scripts dentro de um só arquivo <code>.html</code>. Ele fica maior que um ZIP, mas não há nada para descompactar, e é fácil de guardar, anexar a um e-mail ou abrir em outro computador.</p>
 <p>Em <strong>Personalize seu download</strong>, <strong>Formatar código</strong> indenta HTML, CSS e JavaScript minificados para deixar o código fácil de ler, e <strong>Escolher arquivos antes</strong> mostra os arquivos do ZIP antes de qualquer download, para você deixar de fora vídeos grandes ou imagens de que não precisa.</p>`,
       },
@@ -408,7 +408,7 @@ const pt: Dict = {
       {
         question: 'Posso baixar a versão mobile de um site?',
         answer:
-          'Sim. Escolha “Mobile” em “Versão” antes de clicar em Salvar. A página e os arquivos dela passam a ser solicitados como se fosse o navegador de um iPhone, então sites que têm um layout mobile diferente enviam essa versão. Escolha “Ambas” para receber as cópias desktop e mobile em um único arquivo ZIP.',
+          'Sim. Escolha “Mobile” em “Versão” antes de clicar em Salvar. A página e os arquivos dela passam a ser solicitados como se fosse o navegador de um iPhone, então sites que têm um layout mobile diferente enviam essa versão. Escolha “Ambas” para receber uma única página, que abre como cópia desktop no computador e como cópia mobile no celular.',
       },
       {
         question: 'O que faz o “Download simplificado”?',
@@ -482,7 +482,7 @@ const pt: Dict = {
 <p>Todo download inclui a página e os arquivos de que ela precisa para ser exibida. As opções permitem adaptar o arquivo ZIP ao que você precisa:</p>
 <ul>
 <li>Salve até 20 páginas de um site em um único arquivo ZIP, com os links entre elas funcionando offline.</li>
-<li>Baixe a versão mobile de um site, ou as versões desktop e mobile lado a lado.</li>
+<li>Baixe a versão mobile de um site, ou uma única página com as versões desktop e mobile.</li>
 <li>Salve uma página como um único arquivo HTML independente em vez de um ZIP.</li>
 <li>Faça uma cópia limpa, sem tags de analytics, scripts de anúncios nem banners de cookies.</li>
 <li>Mantenha a estrutura de pastas original do site ou dê a cada arquivo um nome curto e organizado.</li>

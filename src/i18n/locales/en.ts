@@ -22,7 +22,7 @@ const en = {
       'Keep the original website folder structure',
       'Clean copy without trackers, ads or cookie banners',
       'Save a page as one self-contained HTML file',
-      'Download several pages, or the desktop and mobile versions, in one archive',
+      'Download several pages in one archive, or one page with its desktop and mobile versions',
       'Archive report with page insights: colours, fonts, page weight and tech',
     ],
   },
@@ -279,7 +279,7 @@ const en = {
       },
       {
         title: 'One file, or both versions',
-        text: 'Save a page as one self-contained HTML file, or get its desktop and mobile copies side by side.',
+        text: 'Save a page as one self-contained HTML file. With Both, that file opens as the desktop version on a computer and the mobile version on a phone.',
       },
     ],
   },
@@ -327,7 +327,7 @@ const en = {
 <p><strong>Simplified download</strong> removes all JavaScript and keeps a static snapshot of the HTML, CSS, images and fonts. Images that normally wait for a script before loading are switched to load straight away, so they still appear. It is the best choice when you only care about the design.</p>
 <p><strong>Rename all assets</strong> replaces long, hashed file names with short ones such as <code>style-1.css</code> and <code>image-4.webp</code>. Turn it on when you plan to edit the page and want a tidy project.</p>
 <p><strong>Save website structure</strong> keeps the folder paths the site itself uses, such as <code>assets/css/main.css</code>, instead of grouping files by type. Files hosted on other domains go into an <code>external</code> folder named after their host.</p>
-<p><strong>Version</strong> chooses which copy of the page you get. Mobile requests the page the way an iPhone does; some sites send phones a different layout, smaller images or other content. Both saves the desktop and mobile copies side by side in one archive.</p>
+<p><strong>Version</strong> chooses which copy of the page you get. Mobile requests the page the way an iPhone does; some sites send phones a different layout, smaller images or other content. Both saves one page that opens as the desktop copy on a computer and as the mobile copy on a phone. If the site sends phones the same page, it is saved only once.</p>
 <p><strong>Save as</strong> a single HTML file puts every image, font, stylesheet and script inside one <code>.html</code> file. It is larger than a ZIP, but there is nothing to unzip, and it is easy to keep, attach to an email or open on another computer.</p>
 <p>Under <strong>Customize your download</strong>, <strong>Prettify code</strong> indents minified HTML, CSS and JavaScript so the code is easy to read, and <strong>Choose files first</strong> shows the archive’s files before anything downloads, so you can leave out large videos or images you don’t need.</p>`,
       },
@@ -412,7 +412,7 @@ const en = {
       {
         question: 'Can I download the mobile version of a website?',
         answer:
-          'Yes. Choose Mobile under Version before you select Save. The page and its files are then requested as an iPhone browser, so sites that serve a different mobile layout send that version. Choose Both to get the desktop and mobile copies in one archive.',
+          'Yes. Choose Mobile under Version before you select Save. The page and its files are then requested as an iPhone browser, so sites that serve a different mobile layout send that version. Choose Both to get one page that opens as the desktop copy on a computer and as the mobile copy on a phone.',
       },
       {
         question: 'What does “Simplified download” do?',
@@ -487,7 +487,7 @@ const en = {
 <p>Every download includes the page and the files it needs to display. Options let you shape the archive to the job:</p>
 <ul>
 <li>Save up to 20 pages of a site in one archive, with the links between them working offline.</li>
-<li>Download the mobile version of a website, or the desktop and mobile versions side by side.</li>
+<li>Download the mobile version of a website, or one page that holds both the desktop and mobile versions.</li>
 <li>Save a page as one self-contained HTML file instead of a ZIP.</li>
 <li>Make a clean copy without analytics tags, ad scripts or cookie banners.</li>
 <li>Keep the site’s original folder structure, or give every asset a short, tidy name.</li>

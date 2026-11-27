@@ -5,7 +5,7 @@ import beautify from 'js-beautify';
 import JSZip from 'jszip';
 import type { Dict } from '../i18n/locales/en';
 import { type RemovedItem, cleanPage } from './cleaner';
-import { TooLargeError, USER_AGENTS, UserFacingError, fetchPublic, parsePublicUrl } from './fetcher';
+import { type FetchResult, TooLargeError, USER_AGENTS, UserFacingError, fetchPublic, parsePublicUrl } from './fetcher';
 import { collectInsights } from './insights';
 import {
   type ArchiveOptions,
@@ -27,7 +27,7 @@ export type { ArchiveOptions };
 export interface ArchiveRequest {
   urls: string[];
   options: ArchiveOptions;
-  /** Translations for the report and the version chooser, in the visitor's language. */
+  /** Translations for the report, in the visitor's language. */
   t: Dict;
   htmlLang: string;
 }
@@ -135,6 +135,10 @@ type Ref =
 
 interface Page {
   url: string;
+  /** Index of the address it was requested as. The desktop and mobile copies of a page share it. */
+  source: number;
+  /** Markup without text, to tell whether the mobile copy is a different page (see shapeOf). */
+  shape: string;
   $: CheerioAPI;
   baseHref: string;
   refs: Ref[];
@@ -176,6 +180,21 @@ function pageKey(url: string): string {
   u.pathname = u.pathname.replace(/\/index\.(?:html?|php)$/i, '/');
   if (u.pathname.length > 1) u.pathname = u.pathname.replace(/\/+$/, '');
   return u.href;
+}
+
+/** Tags, ids, classes, the files the page loads and its own CSS. Text is left out, since a page can
+ *  carry a different token or date on every request. A responsive site sends phones the same shape;
+ *  a site with its own mobile layout sends another one. */
+function shapeOf($: CheerioAPI): string {
+  return $('*')
+    .map((_, node) => {
+      const { name, attribs } = node as Element;
+      const href = name === 'link' ? attribs.href : undefined;
+      const css = name === 'style' ? $(node).html() : undefined;
+      return [name, attribs.id, attribs.class, attribs.src, attribs.srcset, href, css].join('|');
+    })
+    .get()
+    .join('\n');
 }
 
 function guessKind(url: string, fallback: AssetKind): AssetKind {
@@ -264,6 +283,8 @@ interface Capture {
 
 interface Budget {
   totalBytes: number;
+  /** Files already requested, by address. The archive keeps one copy of each, so both versions share them. */
+  downloads: Map<string, Promise<FetchResult>>;
 }
 
 async function capture(
@@ -340,13 +361,13 @@ async function capture(
 
   // Two addresses can redirect to the same page; keep it once.
   const seen = new Set<string>();
-  const sources = fetched.filter((f): f is { url: string; html: string } => {
-    if (!f || seen.has(pageKey(f.url))) return false;
+  const sources = fetched.flatMap((f, source) => {
+    if (!f || seen.has(pageKey(f.url))) return [];
     seen.add(pageKey(f.url));
-    return true;
+    return [{ ...f, source }];
   });
 
-  const pages: Page[] = sources.map(({ url: finalUrl, html }) => {
+  const pages: Page[] = sources.map(({ url: finalUrl, html, source }) => {
     const $ = cheerio.load(html);
     const refs: Ref[] = [];
 
@@ -452,7 +473,7 @@ async function capture(
       if (url) el.attr(attr, url);
     });
 
-    return { url: finalUrl, $, baseHref, refs, title: $('title').first().text().trim(), path: '' };
+    return { url: finalUrl, source, shape: shapeOf($), $, baseHref, refs, title: $('title').first().text().trim(), path: '' };
   });
 
   // ---- 2. Download everything, discovering stylesheet dependencies as we go -----------------
@@ -461,18 +482,23 @@ async function capture(
       asset.failed = { reason: 'deadline' };
       return;
     }
-    if (budget.totalBytes > LIMITS.totalBytes) {
+    const shared = budget.downloads.get(asset.url);
+    if (!shared && budget.totalBytes > LIMITS.totalBytes) {
       asset.failed = { reason: 'archiveFull' };
       return;
     }
     try {
-      const result = await fetchPublic(asset.url, {
-        userAgent,
-        referer: asset.referer,
-        maxBytes: LIMITS.assetBytes,
-        timeoutMs: LIMITS.assetTimeoutMs,
-        signal: deadline,
-      });
+      const request =
+        shared ??
+        fetchPublic(asset.url, {
+          userAgent,
+          referer: asset.referer,
+          maxBytes: LIMITS.assetBytes,
+          timeoutMs: LIMITS.assetTimeoutMs,
+          signal: deadline,
+        });
+      if (!shared) budget.downloads.set(asset.url, request);
+      const result = await request;
       if (result.status >= 400) {
         asset.failed = { reason: 'http', status: result.status };
         return;
@@ -482,7 +508,7 @@ async function capture(
         asset.failed = { reason: 'notAsset' };
         return;
       }
-      budget.totalBytes += result.body.byteLength;
+      if (!shared) budget.totalBytes += result.body.byteLength;
       const mime = result.contentType.split(';')[0].trim();
       asset.ext = CONTENT_TYPE_EXTS[mime];
       asset.mime = mime || undefined;
@@ -525,33 +551,73 @@ async function capture(
   };
 }
 
-// ---- Writing one version into the archive --------------------------------------------------------
+// ---- Both versions in one page ---------------------------------------------------------------------
+
+const MOBILE_COPY = 'zz-mobile-copy';
+
+/**
+ * The desktop page carries the mobile copy in a script element that never runs. On a phone, a short
+ * script writes that copy in while the page loads, and the desktop markup after it becomes hidden
+ * text inside <plaintext>, so none of it renders or runs.
+ */
+function withMobileCopy(desktop: string, mobile: string): string {
+  // Nothing in the copy may close its script element early: each "<" before "!--", "script" or
+  // "/script" becomes \uE000 l, and a \uE000 already there becomes two.
+  const packed = mobile.replace(/\uE000/g, '\uE000\uE000').replace(/<(?=!--|\/?script)/gi, '\uE000l');
+  // Phones are told apart by screen size, which no viewport tag or window size changes; tablets get
+  // the desktop copy, as they do from the live site. The mobile <html> tag only adds attributes the
+  // element lacks, so the desktop ones are cleared first.
+  const loader = `(function(){var s=screen;if(Math.min(s.width,s.height)>=600)return;var d=document,h=d.documentElement,m=d.getElementById('${MOBILE_COPY}').textContent.replace(/\\uE000([\\uE000l])/g,function(_,c){return c==='l'?'<':c});while(h.attributes.length)h.removeAttribute(h.attributes[0].name);d.write(m+'<plaintext hidden style="display:none">')})()`;
+  const head = /<head\b[^>]*>/i.exec(desktop)!;
+  const at = head.index + head[0].length;
+  return `${desktop.slice(0, at)}<meta charset="utf-8"><script type="text/plain" id="${MOBILE_COPY}">${packed}</script><script>${loader}</script>${desktop.slice(at)}`;
+}
+
+// ---- Writing the archive ---------------------------------------------------------------------------
 
 interface Written {
   files: ManifestFile[];
   pages: ManifestPage[];
   liveLinks: Set<string>;
+  /** The versions that made it into the archive. A mobile copy identical to the desktop one doesn't. */
+  used: Capture[];
 }
 
-function write(zip: JSZip, cap: Capture, options: ArchiveOptions, prefix: string): Written {
-  const firstUrl = cap.pages[0].url;
+function write(zip: JSZip, caps: Capture[], options: ArchiveOptions): Written {
+  // One file per address. With both versions, the mobile copy goes into the same file when the site
+  // sends phones a different page, and is dropped when it sends the same one.
+  const slots: { cap: Capture; page: Page }[][] = [];
+  for (const cap of caps) for (const page of cap.pages) (slots[page.source] ??= []).push({ cap, page });
+  const kept = slots
+    .filter(Boolean)
+    .map((copies) => copies.filter(({ page }, i) => i === 0 || page.shape !== copies[0].page.shape));
+  const used = caps.filter((cap) => kept.some((copies) => copies.some((copy) => copy.cap === cap)));
+
   const pagePaths = planPagePaths(
-    cap.pages.map((p) => p.url),
+    kept.map(([main]) => main.page.url),
     options,
   );
-  cap.pages.forEach((page, i) => (page.path = pagePaths[i]));
-  const pageByKey = new Map(cap.pages.map((p) => [pageKey(p.url), p]));
+  kept.forEach((copies, i) => copies.forEach(({ page }) => (page.path = pagePaths[i])));
+  const pageByKey = new Map<string, Page>();
+  for (const copies of kept) {
+    for (const { page } of copies) if (!pageByKey.has(pageKey(page.url))) pageByKey.set(pageKey(page.url), page);
+  }
 
-  const saved = [...cap.assets.values()].filter((a) => !a.failed);
+  // A file both versions use is saved once.
+  const saved = new Map<string, Asset>();
+  for (const cap of used) {
+    for (const asset of cap.assets.values()) if (!asset.failed && !saved.has(asset.url)) saved.set(asset.url, asset);
+  }
   const single = options.output === 'single';
   if (!single) {
+    const list = [...saved.values()];
     const paths = planPaths(
-      saved.map((a) => ({ url: a.url, kind: a.kind, ext: a.ext })),
-      firstUrl,
+      list.map((a) => ({ url: a.url, kind: a.kind, ext: a.ext })),
+      kept[0][0].page.url,
       options,
       [...pagePaths, MANIFEST_FILE, REPORT_FILE],
     );
-    saved.forEach((asset, i) => (asset.path = paths[i]));
+    list.forEach((asset, i) => (asset.path = paths[i]));
   }
 
   // ---- Stylesheets: rewritten once, against the file they end up in ---------------------------
@@ -571,8 +637,8 @@ function write(zip: JSZip, cap: Capture, options: ArchiveOptions, prefix: string
   const dataUris = new Map<string, string>();
   const inlining = new Set<string>();
   const dataUri = (url: string): string => {
-    const asset = cap.assets.get(url);
-    if (!asset || asset.failed) return url;
+    const asset = saved.get(url);
+    if (!asset) return url;
     const cached = dataUris.get(url);
     if (cached) return cached;
     if (inlining.has(url)) return url; // stylesheets that import each other
@@ -602,7 +668,7 @@ function write(zip: JSZip, cap: Capture, options: ArchiveOptions, prefix: string
   /** Where a reference should point from `fromFile`: the local copy, inline data, or the original URL. */
   const linkTo = (url: string, fromFile: string) => {
     if (single) return placeholder(url);
-    const asset = cap.assets.get(url);
+    const asset = saved.get(url);
     return asset?.path ? relativePath(fromFile, asset.path) : url;
   };
 
@@ -610,7 +676,7 @@ function write(zip: JSZip, cap: Capture, options: ArchiveOptions, prefix: string
   const files: ManifestFile[] = [];
   const pages: ManifestPage[] = [];
 
-  for (const page of cap.pages) {
+  const render = (page: Page): string => {
     const from = page.path;
     for (const ref of page.refs) {
       if (ref.type === 'attr') {
@@ -629,7 +695,7 @@ function write(zip: JSZip, cap: Capture, options: ArchiveOptions, prefix: string
         else ref.el.text(rewriteCss(ref.el.html() ?? '', page.baseHref, link));
       } else {
         const target = pageByKey.get(pageKey(ref.url));
-        if (target === page && ref.hash) ref.el.attr('href', ref.hash);
+        if (target?.path === from && ref.hash) ref.el.attr('href', ref.hash);
         else if (target) ref.el.attr('href', relativePath(from, target.path) + ref.hash);
         else if (!FILE_LINK.test(new URL(ref.url).pathname)) liveLinks.add(pageKey(ref.url));
       }
@@ -637,14 +703,22 @@ function write(zip: JSZip, cap: Capture, options: ArchiveOptions, prefix: string
     let html = page.$.html();
     if (options.prettify) html = prettify(html, 'html');
     if (single) html = html.replace(/zz-inline-asset-7f3c:(\d+)/g, (_, i: string) => inlined[Number(i)]);
-    zip.file(prefix + page.path, html);
-    files.push({ path: prefix + page.path, url: page.url, kind: 'html', bytes: Buffer.byteLength(html), variant: cap.device });
-    pages.push({ url: page.url, path: prefix + page.path, title: page.title, variant: cap.device });
+    return html;
+  };
+
+  for (const [main, mobile] of kept) {
+    const path = main.page.path;
+    const html = mobile ? withMobileCopy(render(main.page), render(mobile.page)) : render(main.page);
+    zip.file(path, html);
+    files.push({ path, url: main.page.url, kind: 'html', bytes: Buffer.byteLength(html), variant: main.cap.device });
+    pages.push({ url: main.page.url, path, title: main.page.title, variant: main.cap.device });
+    if (mobile) pages.push({ url: mobile.page.url, path, title: mobile.page.title, variant: mobile.cap.device });
   }
 
-  if (!single) {
-    for (const asset of saved) {
-      const path = prefix + asset.path!;
+  for (const cap of single ? [] : used) {
+    for (const asset of cap.assets.values()) {
+      if (saved.get(asset.url) !== asset) continue; // failed, or saved from the other version
+      const path = asset.path!;
       let body: string | Uint8Array;
       if (asset.cssText !== undefined) {
         body = rewriteCss(asset.cssText, asset.url, (url) => linkTo(url, asset.path!));
@@ -665,7 +739,7 @@ function write(zip: JSZip, cap: Capture, options: ArchiveOptions, prefix: string
     }
   }
 
-  return { files, pages, liveLinks };
+  return { files, pages, liveLinks, used };
 }
 
 // ---- The whole download --------------------------------------------------------------------------
@@ -683,9 +757,9 @@ export async function archiveWebsite(request: ArchiveRequest): Promise<ArchiveRe
   const devices: Device[] = options.device === 'both' ? ['desktop', 'mobile'] : [options.device];
   const multi = urls.length > 1 || devices.length > 1;
   const deadline = AbortSignal.timeout(multi ? LIMITS.deadlineMultiMs : LIMITS.deadlineMs);
-  const budget: Budget = { totalBytes: 0 };
+  const budget: Budget = { totalBytes: 0, downloads: new Map() };
 
-  // Both versions download side by side; each has its own pool of files.
+  // Both versions download side by side; a file both of them use is fetched once.
   const captures = await Promise.all(devices.map((device) => capture(urls, device, options, deadline, budget)));
   const first = captures[0];
   const firstUrl = new URL(first.pages[0].url);
@@ -700,39 +774,28 @@ export async function archiveWebsite(request: ArchiveRequest): Promise<ArchiveRe
   ];
 
   const zip = new JSZip();
-  const files: ManifestFile[] = [];
-  const pages: ManifestPage[] = [];
-  const problems: ManifestProblem[] = [];
-  const liveLinks = new Set<string>();
-  let savedAssets = 0;
-  let failedAssets = 0;
+  const { files, pages, liveLinks, used } = write(zip, captures, options);
 
-  for (const cap of captures) {
-    const prefix = devices.length > 1 ? `${cap.device}/` : '';
-    const written = write(zip, cap, options, prefix);
-    files.push(...written.files);
-    pages.push(...written.pages);
-    for (const link of written.liveLinks) liveLinks.add(link);
-    problems.push(...cap.failedPages);
+  // Each address counts once: a file is missing only when no version could save it.
+  const saved = new Set(used.flatMap((cap) => [...cap.assets.values()].filter((a) => !a.failed).map((a) => a.url)));
+  const missed = new Map<string, ManifestProblem>();
+  for (const cap of used) {
     for (const asset of cap.assets.values()) {
-      if (asset.failed) {
-        failedAssets++;
-        problems.push({ url: asset.url, kind: asset.kind, ...asset.failed, variant: cap.device });
-      } else {
-        savedAssets++;
+      if (asset.failed && !saved.has(asset.url) && !missed.has(asset.url)) {
+        missed.set(asset.url, { url: asset.url, kind: asset.kind, ...asset.failed, variant: cap.device });
       }
     }
     for (const url of cap.overLimit) {
-      failedAssets++;
-      problems.push({ url, kind: guessKind(url, 'other'), reason: 'limit', variant: cap.device });
+      if (!saved.has(url) && !missed.has(url)) missed.set(url, { url, kind: guessKind(url, 'other'), reason: 'limit', variant: cap.device });
     }
   }
+  const problems = [...used.flatMap((cap) => cap.failedPages), ...missed.values()];
 
   const removed = new Map<string, RemovedItem>();
-  for (const cap of captures) for (const item of cap.removed) removed.set(`${item.kind}:${item.name}`, item);
+  for (const cap of used) for (const item of cap.removed) removed.set(`${item.kind}:${item.name}`, item);
 
   // One page saved as a single file: the visitor gets just that .html file.
-  const singleFile = options.output === 'single' && urls.length === 1 && devices.length === 1 ? 'index.html' : undefined;
+  const singleFile = options.output === 'single' && urls.length === 1 ? 'index.html' : undefined;
   const filename = singleFile ? `${host}.html` : `${host}.zip`;
 
   const manifest: Manifest = {
@@ -741,7 +804,7 @@ export async function archiveWebsite(request: ArchiveRequest): Promise<ArchiveRe
     host,
     capturedAt: new Date().toISOString(),
     options,
-    variants: devices,
+    variants: used.map((cap) => cap.device),
     filename,
     ...(singleFile ? { singleFile } : {}),
     pages,
@@ -750,7 +813,7 @@ export async function archiveWebsite(request: ArchiveRequest): Promise<ArchiveRe
     problemCount: problems.length,
     removed: [...removed.values()],
     liveLinks: liveLinks.size,
-    score: savedAssets + failedAssets === 0 ? 100 : Math.floor((savedAssets / (savedAssets + failedAssets)) * 100),
+    score: saved.size + missed.size === 0 ? 100 : Math.floor((saved.size / (saved.size + missed.size)) * 100),
     insights: collectInsights({
       $: original,
       html: first.firstHtml,

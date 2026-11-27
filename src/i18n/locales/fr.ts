@@ -15,7 +15,7 @@ const fr: Dict = {
       'Conserver la structure de dossiers du site d’origine',
       'Copie propre, sans traceurs, publicités ni bannières de cookies',
       'Enregistrer une page dans un seul fichier HTML autonome',
-      'Télécharger plusieurs pages, ou les versions ordinateur et mobile, dans une seule archive',
+      'Télécharger plusieurs pages dans une seule archive, ou une page avec ses versions ordinateur et mobile',
       'Rapport d’archive avec analyse de la page : couleurs, polices, poids de la page et technologies',
     ],
   },
@@ -264,7 +264,7 @@ const fr: Dict = {
       },
       {
         title: 'Un seul fichier, ou les deux versions',
-        text: 'Enregistrez une page dans un seul fichier HTML autonome, ou récupérez côte à côte ses copies pour ordinateur et pour mobile.',
+        text: 'Enregistrez une page dans un seul fichier HTML autonome. Avec « Les deux », ce même fichier affiche la version pour ordinateur sur un poste de travail et la version mobile sur un téléphone.',
       },
     ],
   },
@@ -311,7 +311,7 @@ const fr: Dict = {
 <p>L’option <strong>Téléchargement simplifié</strong> supprime tout le JavaScript et conserve un instantané statique du HTML, du CSS, des images et des polices. Les images qui attendent normalement un script pour se charger sont modifiées pour se charger immédiatement, et s’affichent donc quand même. C’est le meilleur choix si seul le design vous intéresse.</p>
 <p>L’option <strong>Renommer tous les fichiers</strong> remplace les noms de fichiers longs et hachés par des noms courts comme <code>style-1.css</code> et <code>image-4.webp</code>. Activez-la si vous comptez modifier la page et voulez un projet bien rangé.</p>
 <p>L’option <strong>Conserver la structure du site</strong> garde les chemins de dossiers utilisés par le site lui-même, comme <code>assets/css/main.css</code>, au lieu de regrouper les fichiers par type. Les fichiers hébergés sur d’autres domaines sont placés dans un dossier <code>external</code>, dans un sous-dossier au nom de leur hôte.</p>
-<p>L’option <strong>Version</strong> détermine la copie de la page que vous obtenez. « Mobile » demande la page comme le ferait un iPhone : certains sites envoient aux téléphones une mise en page différente, des images plus petites ou un autre contenu. « Les deux » enregistre côte à côte les copies pour ordinateur et pour mobile dans une seule archive.</p>
+<p>L’option <strong>Version</strong> détermine la copie de la page que vous obtenez. « Mobile » demande la page comme le ferait un iPhone : certains sites envoient aux téléphones une mise en page différente, des images plus petites ou un autre contenu. « Les deux » enregistre une seule page, qui s’ouvre avec la copie pour ordinateur sur un poste de travail et avec la copie pour mobile sur un téléphone. Si le site envoie la même page aux téléphones, elle n’est enregistrée qu’une fois.</p>
 <p>L’option <strong>Enregistrer en</strong> « Fichier HTML unique » place chaque image, police, feuille de style et script dans un seul fichier <code>.html</code>. Il est plus lourd qu’un ZIP, mais il n’y a rien à décompresser, et il est facile à conserver, à joindre à un e-mail ou à ouvrir sur un autre ordinateur.</p>
 <p>Dans <strong>Personnaliser le téléchargement</strong>, <strong>Formater le code</strong> indente le HTML, le CSS et le JavaScript minifiés pour rendre le code facile à lire, et <strong>Choisir les fichiers d’abord</strong> affiche les fichiers de l’archive avant tout téléchargement, pour que vous puissiez écarter les grosses vidéos ou les images dont vous n’avez pas besoin.</p>`,
       },
@@ -396,7 +396,7 @@ const fr: Dict = {
       {
         question: 'Puis-je télécharger la version mobile d’un site web ?',
         answer:
-          'Oui. Choisissez « Mobile » sous « Version » avant de cliquer sur Enregistrer. La page et ses fichiers sont alors demandés comme le ferait le navigateur d’un iPhone : les sites qui proposent une mise en page mobile différente envoient cette version. Choisissez « Les deux » pour obtenir les copies pour ordinateur et pour mobile dans une seule archive.',
+          'Oui. Choisissez « Mobile » sous « Version » avant de cliquer sur Enregistrer. La page et ses fichiers sont alors demandés comme le ferait le navigateur d’un iPhone : les sites qui proposent une mise en page mobile différente envoient cette version. Choisissez « Les deux » pour obtenir une seule page, qui s’ouvre avec la copie pour ordinateur sur un poste de travail et avec la copie pour mobile sur un téléphone.',
       },
       {
         question: 'À quoi sert l’option « Téléchargement simplifié » ?',
@@ -470,7 +470,7 @@ const fr: Dict = {
 <p>Chaque téléchargement comprend la page et les fichiers nécessaires à son affichage. Des options vous permettent d’adapter l’archive à votre besoin :</p>
 <ul>
 <li>Enregistrer jusqu’à 20 pages d’un site dans une seule archive, avec des liens entre elles qui fonctionnent hors ligne.</li>
-<li>Télécharger la version mobile d’un site web, ou les versions ordinateur et mobile côte à côte.</li>
+<li>Télécharger la version mobile d’un site web, ou une page qui réunit les versions ordinateur et mobile.</li>
 <li>Enregistrer une page dans un seul fichier HTML autonome au lieu d’un ZIP.</li>
 <li>Faire une copie propre, sans balises de statistiques, scripts publicitaires ni bannières de cookies.</li>
 <li>Conserver la structure de dossiers d’origine du site, ou donner à chaque ressource un nom court et clair.</li>

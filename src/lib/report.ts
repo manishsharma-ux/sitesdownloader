@@ -1,8 +1,7 @@
-// archive-report.html (inside every archive) and the version chooser (archives that hold desktop
-// and mobile). Plain, self-contained HTML in the visitor's language: it has to open from a
-// folder on disk, with no network, in any browser.
+// archive-report.html, inside every archive. Plain, self-contained HTML in the visitor's language:
+// it has to open from a folder on disk, with no network, in any browser.
 import type { Dict } from '../i18n/locales/en';
-import { fill, formatBytes, plural, reasonText, shortUrl } from './describe';
+import { fill, formatBytes, pageFiles, plural, reasonText, shortUrl } from './describe';
 import type { Manifest } from './manifest';
 
 const esc = (value: string | number) =>
@@ -66,7 +65,7 @@ export function reportHtml(m: Manifest, t: Dict, lang: string): string {
   const facts = [
     plural(lang, r.saved, savedFiles),
     m.problemCount ? plural(lang, r.failed, m.problemCount) : '',
-    m.pages.length / m.variants.length > 1 ? plural(lang, r.pages, m.pages.length / m.variants.length) : '',
+    pageFiles(m) > 1 ? plural(lang, r.pages, pageFiles(m)) : '',
     m.removed.length ? plural(lang, r.removed, m.removed.length) : '',
   ].filter(Boolean);
   parts.push(`<section class="card">

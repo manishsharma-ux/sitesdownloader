@@ -67,8 +67,8 @@ const TRACKERS = ['Google Tag Manager', 'Meta Pixel', 'Hotjar', 'Microsoft Clari
         <div class="preview files" aria-hidden="true" translate="no">
           <span class="file html"><b></b>example.com.html</span>
           <span class="divider"></span>
-          <span class="file"><b class="folder"></b>desktop/</span>
-          <span class="file"><b class="folder"></b>mobile/</span>
+          <span class="file"><b class="device"></b>desktop</span>
+          <span class="file"><b class="device phone"></b>mobile</span>
         </div>
         <h3>{single.title}</h3>
         <p>{single.text}</p>
@@ -298,17 +298,24 @@ const TRACKERS = ['Google Tag Manager', 'Meta Pixel', 'Hotjar', 'Microsoft Clari
     background: var(--kind-html);
   }
 
-  .file b.folder {
+  /* A screen and a phone in outline: the same file opens as either version. */
+  .file b.device {
     width: 1.125rem;
-    height: 0.875rem;
-    background: var(--kind-css);
+    height: 0.8125rem;
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--muted);
   }
 
+  .file b.phone {
+    width: 0.6875rem;
+    height: 1.125rem;
+  }
+
+  /* Takes a whole row, so the file sits above the two versions; the line itself is 12rem. */
   .divider {
     flex-basis: 100%;
-    max-width: 12rem;
     height: 1px;
-    background: var(--line-strong);
+    background: linear-gradient(var(--line-strong), var(--line-strong)) center / 12rem 100% no-repeat;
   }
 
   @media (max-width: 900px) {

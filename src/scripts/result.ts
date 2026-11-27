@@ -4,7 +4,7 @@
 // All text from the saved site (titles, URLs, colours, font names) is set as text, never as HTML.
 import type JSZip from 'jszip';
 import type { Dict } from '../i18n/locales/en';
-import { fill, formatBytes, plural, reasonText, shortUrl } from '../lib/describe';
+import { fill, formatBytes, pageFiles, plural, reasonText, shortUrl } from '../lib/describe';
 import { MANIFEST_FILE, type Manifest, type ManifestFile, REPORT_FILE } from '../lib/manifest';
 import { relativePath } from '../lib/paths';
 
@@ -97,7 +97,7 @@ function renderSummary(ctx: Ctx) {
   const facts = [
     plural(locale, R.saved, assets),
     m.problemCount ? plural(locale, R.failed, m.problemCount) : '',
-    m.pages.length / m.variants.length > 1 ? plural(locale, R.pages, m.pages.length / m.variants.length) : '',
+    pageFiles(m) > 1 ? plural(locale, R.pages, pageFiles(m)) : '',
     m.removed.length ? plural(locale, R.removed, m.removed.length) : '',
   ].filter(Boolean);
   $('facts').replaceChildren(...facts.map((f) => el('li', '', f)));

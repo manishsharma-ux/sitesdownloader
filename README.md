@@ -39,8 +39,8 @@ so the server can read the visitor's IP from the proxy and limit downloads per v
 | Option | What it does |
 | --- | --- |
 | One page / Several pages | Several pages: up to 20 addresses, one per line, or picked with "Find pages on this site" (the page's own links, then its sitemaps). One ZIP; shared files are saved once and links between saved pages work offline |
-| Version: Desktop / Mobile / Both | Mobile fetches the page and its assets with an iPhone Safari user agent. Both puts `desktop/` and `mobile/` copies in one ZIP, with a chooser `index.html` at the root |
-| Save as: ZIP archive / Single HTML file | Single file inlines every image, font, stylesheet and script as `data:` URIs. One page downloads as `example.com.html`; several pages or both versions give one self-contained file per page inside the ZIP |
+| Version: Desktop / Mobile / Both | Mobile fetches the page and its assets with an iPhone Safari user agent. Both saves one page per address. When the site sends phones different markup, the mobile copy rides inside the desktop page and a small script swaps it in on screens under 600px; when the markup is the same, the page is saved once. Files both copies use are fetched and saved once |
+| Save as: ZIP archive / Single HTML file | Single file inlines every image, font, stylesheet and script as `data:` URIs. One page downloads as `example.com.html`; several pages give one self-contained file per page inside the ZIP |
 | Clean copy | Removes analytics, ad and session-recording tags (Google Tag Manager/Analytics, Meta Pixel, Hotjar, Clarity, TikTok and ~30 more), cookie-consent banners (OneTrust, Cookiebot, CookieYes and others) and `<meta refresh>` redirects. The page's own scripts stay. List: `src/lib/cleaner.ts` |
 | Simplified download | Removes scripts and inline `on*` handlers, and promotes lazy-loaded `data-src` images so they show without JS |
 | Rename all assets | Files get short names: `style-1.css`, `image-3.webp`, `font-1.woff2` |
@@ -78,7 +78,7 @@ Problems and Insights. Nothing is kept on the server.
   relative local path (or a `data:` URI for single files). Assets that fail keep their original absolute URL, so the saved page still
   loads them from the live site.
 - `src/lib/cleaner.ts` (Clean copy), `src/lib/insights.ts` (page insights), `src/lib/discover.ts` (find pages),
-  `src/lib/report.ts` (report and version chooser), `src/lib/manifest.ts` (manifest types, shared with the browser),
+  `src/lib/report.ts` (archive report), `src/lib/manifest.ts` (manifest types, shared with the browser),
   `src/lib/describe.ts` (sizes, plurals and failure reasons, shared by the report and the panel).
 - `src/scripts/saver.ts` and `src/scripts/result.ts`: the console and the result panel in the browser.
 - `src/lib/paths.ts`: decides each file's path in the archive. The live preview next to the form
@@ -88,7 +88,7 @@ Problems and Insights. Nothing is kept on the server.
   every redirect hop), and enforces size limits and timeouts.
 
 Limits live in `LIMITS` at the top of `archiver.ts`: 400 assets (1,000 across several pages), 25 MB per file,
-150 MB per archive, 20 pages, and a 90 second deadline (150 seconds for several pages or both versions).
+30 MB per archive, 20 pages, and a 90 second deadline (150 seconds for several pages or both versions).
 Put the server behind a proxy whose timeout is longer than that.
 
 Real-browser capture (JavaScript-built pages, PDF and screenshots) is planned: see `docs/real-browser-capture.md`.

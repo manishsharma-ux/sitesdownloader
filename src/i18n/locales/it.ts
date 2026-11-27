@@ -15,7 +15,7 @@ const it: Dict = {
       'Mantieni la struttura originale delle cartelle del sito',
       'Copia pulita senza tracker, pubblicità o banner dei cookie',
       'Salva una pagina in un unico file HTML autonomo',
-      'Scarica più pagine, o le versioni desktop e mobile, in un unico archivio',
+      'Scarica più pagine in un unico archivio, o una pagina con le sue versioni desktop e mobile',
       'Report dell’archivio con analisi della pagina: colori, font, peso della pagina e tecnologie',
     ],
   },
@@ -270,7 +270,7 @@ const it: Dict = {
       },
       {
         title: 'Un solo file o entrambe le versioni',
-        text: 'Salva una pagina in un unico file HTML autonomo, oppure ottieni le copie desktop e mobile una accanto all’altra.',
+        text: 'Salva una pagina in un unico file HTML autonomo. Con «Entrambe», lo stesso file si apre in versione desktop sul computer e in versione mobile sul telefono.',
       },
     ],
   },
@@ -318,7 +318,7 @@ const it: Dict = {
 <p><strong>Download semplificato</strong> rimuove tutto il JavaScript e mantiene un’istantanea statica di HTML, CSS, immagini e font. Le immagini che di solito aspettano uno script per caricarsi vengono impostate per caricarsi subito, così compaiono comunque. È la scelta migliore quando ti interessa solo il design.</p>
 <p><strong>Rinomina tutte le risorse</strong> sostituisce i nomi di file lunghi e pieni di hash con nomi brevi come <code>style-1.css</code> e <code>image-4.webp</code>. Attivala se pensi di modificare la pagina e vuoi un progetto ordinato.</p>
 <p><strong>Salva struttura del sito</strong> mantiene i percorsi delle cartelle usati dal sito stesso, come <code>assets/css/main.css</code>, invece di raggruppare i file per tipo. I file ospitati su altri domini finiscono nella cartella <code>external</code>, in una cartella con il nome del loro host.</p>
-<p><strong>Versione</strong> sceglie quale copia della pagina ottieni. «Mobile» richiede la pagina come fa un iPhone: alcuni siti inviano ai telefoni un layout diverso, immagini più piccole o altri contenuti. «Entrambe» salva le copie desktop e mobile una accanto all’altra in un unico archivio.</p>
+<p><strong>Versione</strong> sceglie quale copia della pagina ottieni. «Mobile» richiede la pagina come fa un iPhone: alcuni siti inviano ai telefoni un layout diverso, immagini più piccole o altri contenuti. «Entrambe» salva un’unica pagina che si apre come copia desktop sul computer e come copia mobile sul telefono. Se il sito invia ai telefoni la stessa pagina, viene salvata una sola volta.</p>
 <p><strong>Salva come</strong> «File HTML unico» inserisce ogni immagine, font, foglio di stile e script in un solo file <code>.html</code>. È più pesante di uno ZIP, ma non c’è nulla da estrarre ed è facile da conservare, allegare a un’email o aprire su un altro computer.</p>
 <p>In <strong>Personalizza il download</strong>, <strong>Formatta il codice</strong> indenta HTML, CSS e JavaScript minificati per rendere il codice facile da leggere, e <strong>Scegli prima i file</strong> mostra i file dell’archivio prima che inizi il download, così puoi escludere video o immagini pesanti che non ti servono.</p>`,
       },
@@ -403,7 +403,7 @@ const it: Dict = {
       {
         question: 'Posso scaricare la versione mobile di un sito web?',
         answer:
-          'Sì. Scegli «Mobile» in «Versione» prima di selezionare Salva. La pagina e i suoi file vengono richiesti come farebbe il browser di un iPhone, così i siti con un layout mobile diverso inviano quella versione. Scegli «Entrambe» per avere le copie desktop e mobile in un unico archivio.',
+          'Sì. Scegli «Mobile» in «Versione» prima di selezionare Salva. La pagina e i suoi file vengono richiesti come farebbe il browser di un iPhone, così i siti con un layout mobile diverso inviano quella versione. Scegli «Entrambe» per avere un’unica pagina che si apre come copia desktop sul computer e come copia mobile sul telefono.',
       },
       {
         question: 'Cosa fa «Download semplificato»?',
@@ -477,7 +477,7 @@ const it: Dict = {
 <p>Ogni download include la pagina e i file che le servono per essere visualizzata. Le opzioni ti permettono di adattare l’archivio a ciò che devi fare:</p>
 <ul>
 <li>Salva fino a 20 pagine di un sito in un unico archivio, con i link tra le pagine funzionanti offline.</li>
-<li>Scarica la versione mobile di un sito web, oppure le versioni desktop e mobile una accanto all’altra.</li>
+<li>Scarica la versione mobile di un sito web, oppure un’unica pagina con le versioni desktop e mobile.</li>
 <li>Salva una pagina in un unico file HTML autonomo invece che in uno ZIP.</li>
 <li>Crea una copia pulita senza tag di analytics, script pubblicitari o banner dei cookie.</li>
 <li>Mantieni la struttura originale delle cartelle del sito, oppure dai a ogni risorsa un nome breve e ordinato.</li>
